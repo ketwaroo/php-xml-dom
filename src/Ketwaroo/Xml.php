@@ -37,7 +37,7 @@ class Xml extends \SimpleDOM {
     public function findParentOfX(string $xpath, int $level = 1, bool $flatten = false): array {
         $found = [];
         foreach (($this->rootPart->xpath($xpath)) as $x) {
-            if (false !== ( $test = $x->getParentNode($level))) {
+            if (false !== ($test = $x->getParentNode($level))) {
                 $found[] = $flatten ? $test->flatten() : $test;
             }
         }
@@ -79,8 +79,25 @@ class Xml extends \SimpleDOM {
         return empty($tmp['@attributes']) ? [] : $tmp['@attributes'];
 
     }
+    
+    
+    
 
     /**
+     * get fist match for a given xpath.
+     * @param string|array $xpath
+     * @return static|null
+     */
+    public function xpathFirst(string|array $xpath): ?static {
+
+        $test = $this->matchXPathFirst($xpath);
+
+        return empty($test) ? null : current($test);
+
+    }
+
+    /**
+     * return first match from a given list of paths.
      * 
      * @param atring|array $paths list of paths
      * @return array
@@ -106,10 +123,23 @@ class Xml extends \SimpleDOM {
      * must match all supplied xpaths.
      * 
      * @param array|string $paths
-     * @return array
+     * @return array|static
      */
     public function matchXPathAll(array|string $paths): array {
         $path = '(' . implode(') and (', (array) $paths) . ')';
+
+        return $this->xpath($path);
+
+    }
+
+    /**
+     * Match any supplied xpaths.
+     * 
+     * @param array|string $paths
+     * @return array|static
+     */
+    public function matchXPathAny(array|string $paths): array {
+        $path = '(' . implode(') or (', (array) $paths) . ')';
 
         return $this->xpath($path);
 
